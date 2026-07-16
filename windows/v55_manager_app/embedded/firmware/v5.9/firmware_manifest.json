@@ -1,144 +1,144 @@
-﻿{
-    "packageVersion":  "v5.9.17-aio",
-    "firmwareVersion":  "5.9.17-manager",
-    "target":  "esp32s3",
-    "flashMode":  "dio",
-    "flashFreq":  "80m",
-    "flashSize":  "16MB",
-    "defaultProfile":  "pro2_bridge_v5_5",
-    "profiles":  [
-                     {
-                         "id":  "hid_audio_uac1_4ch_dualsense",
-                         "label":  "Xin He Lian Sheng / PS5 standard",
-                         "app":  "esp32s3_dualsense_identity_experiment.bin",
-                         "assets":  [
-                                        {
-                                            "offset":  "0x0",
-                                            "path":  "hid_audio_uac1_4ch_dualsense/bootloader/bootloader.bin",
-                                            "sha256":  "1dc1628c316e62b105561877f6403e987c1f2c12f832f66449e45b0a1a542eb7"
-                                        },
-                                        {
-                                            "offset":  "0x8000",
-                                            "path":  "hid_audio_uac1_4ch_dualsense/partition_table/partition-table.bin",
-                                            "sha256":  "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-                                        },
-                                        {
-                                            "offset":  "0x10000",
-                                            "path":  "hid_audio_uac1_4ch_dualsense/esp32s3_dualsense_identity_experiment.bin",
-                                            "sha256":  "5113708f04efcbe90aa5db3817f87f71cfdb54f0455bebf719f9f907568aa0fe"
-                                        }
-                                    ]
-                     },
-                     {
-                         "id":  "hid_audio_uac1_4ch_edge",
-                         "label":  "Xin He Lian Sheng / PS5 Edge",
-                         "app":  "esp32s3_dualsense_identity_experiment.bin",
-                         "assets":  [
-                                        {
-                                            "offset":  "0x0",
-                                            "path":  "hid_audio_uac1_4ch_edge/bootloader/bootloader.bin",
-                                            "sha256":  "7d1fafecfc344110851098890fcb479300b4c6c4b201b9a0409166e9ff16ec90"
-                                        },
-                                        {
-                                            "offset":  "0x8000",
-                                            "path":  "hid_audio_uac1_4ch_edge/partition_table/partition-table.bin",
-                                            "sha256":  "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-                                        },
-                                        {
-                                            "offset":  "0x10000",
-                                            "path":  "hid_audio_uac1_4ch_edge/esp32s3_dualsense_identity_experiment.bin",
-                                            "sha256":  "6cf563a8bfe5010df669aadffbed0fa51d25b3bf316093e48ee81b9d6f14e705"
-                                        }
-                                    ]
-                     },
-                     {
-                         "id":  "hid_only",
-                         "label":  "HID-only recovery",
-                         "app":  "esp32s3_dualsense_identity_experiment.bin",
-                         "assets":  [
-                                        {
-                                            "offset":  "0x0",
-                                            "path":  "hid_only/bootloader/bootloader.bin",
-                                            "sha256":  "20cfba9bbbfb31b008c5c4df96e751e41e735d4d435c359bb4275cca15b8707e"
-                                        },
-                                        {
-                                            "offset":  "0x8000",
-                                            "path":  "hid_only/partition_table/partition-table.bin",
-                                            "sha256":  "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-                                        },
-                                        {
-                                            "offset":  "0x10000",
-                                            "path":  "hid_only/esp32s3_dualsense_identity_experiment.bin",
-                                            "sha256":  "17fed76299977a7c6b32addddbdc8db27384cf4bbf18fe34a9cfe04858f67364"
-                                        }
-                                    ]
-                     },
-                     {
-                         "id":  "pro2_bridge_v5_5",
-                         "label":  "Pro2 / Nintendo bridge",
-                         "app":  "esp32s3_switch2_bridge.bin",
-                         "assets":  [
-                                        {
-                                            "offset":  "0x0",
-                                            "path":  "pro2_bridge_v5_5/bootloader/bootloader.bin",
-                                            "sha256":  "51676e0ace684cfcfb3931bfdeeeffe0ef46e66263273d9b5e384ef43800c139"
-                                        },
-                                        {
-                                            "offset":  "0x8000",
-                                            "path":  "pro2_bridge_v5_5/partition_table/partition-table.bin",
-                                            "sha256":  "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-                                        },
-                                        {
-                                            "offset":  "0x10000",
-                                            "path":  "pro2_bridge_v5_5/esp32s3_switch2_bridge.bin",
-                                            "sha256":  "25556ba343afec3af589f6029dce8f05182e85db9fb977b71288d840d5eeccc6"
-                                        }
-                                    ]
-                     },
-                     {
-                         "id":  "xinput_bridge_v5_8",
-                         "label":  "Xbox / XInput bridge",
-                         "app":  "esp32s3_switch2_bridge.bin",
-                         "assets":  [
-                                        {
-                                            "offset":  "0x0",
-                                            "path":  "xinput_bridge_v5_8/bootloader/bootloader.bin",
-                                            "sha256":  "6deb7cacd2bdcb7befdd35a3edfe805b7cfc2a706a1ce99d1b1166066ac5fa1a"
-                                        },
-                                        {
-                                            "offset":  "0x8000",
-                                            "path":  "xinput_bridge_v5_8/partition_table/partition-table.bin",
-                                            "sha256":  "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-                                        },
-                                        {
-                                            "offset":  "0x10000",
-                                            "path":  "xinput_bridge_v5_8/esp32s3_switch2_bridge.bin",
-                                            "sha256":  "b7b7badd9b31c242d9e23c88192ed70ae8a17a5a15d72c6beba0f39136f56137"
-                                        }
-                                    ]
-                     },
-                     {
-                         "id":  "dual_pro2_probe_v5_9",
-                         "label":  "Dual Pro2 BLE capacity probe",
-                         "app":  "esp32s3_switch2_bridge.bin",
-                         "assets":  [
-                                        {
-                                            "offset":  "0x0",
-                                            "path":  "dual_pro2_probe_v5_9/bootloader/bootloader.bin",
-                                            "sha256":  "61bfaf99037ebebe30ad17c61d581bec95f2e554c8df60a43280edc85abfea17"
-                                        },
-                                        {
-                                            "offset":  "0x8000",
-                                            "path":  "dual_pro2_probe_v5_9/partition_table/partition-table.bin",
-                                            "sha256":  "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-                                        },
-                                        {
-                                            "offset":  "0x10000",
-                                            "path":  "dual_pro2_probe_v5_9/esp32s3_switch2_bridge.bin",
-                                            "sha256":  "40351f477249f33e02b1276841173a3b6ce0cafadb06339592d0a154bfb7f123"
-                                        }
-                                    ]
-                     }
-                 ],
-    "notes":  "V5.9.17 ESP control console bundle: all four production profiles publish only the latest input state at the real Pro2 BLE notification cadence; fixed 250 Hz repetition and historical replay are removed from the live path. A neutral state is sent immediately on source loss and then kept alive at 20 Hz. The first-run guide, PS5 IMU, Edge identity, XInput mapping, and strict ordinary/HD haptic arbitration remain unchanged."
+{
+  "packageVersion": "v5.9.18-aio",
+  "firmwareVersion": "5.9.18-manager",
+  "target": "esp32s3",
+  "flashMode": "dio",
+  "flashFreq": "80m",
+  "flashSize": "16MB",
+  "defaultProfile": "pro2_bridge_v5_5",
+  "profiles": [
+    {
+      "id": "hid_audio_uac1_4ch_dualsense",
+      "label": "Xin He Lian Sheng / PS5 standard",
+      "app": "esp32s3_dualsense_identity_experiment.bin",
+      "assets": [
+        {
+          "offset": "0x0",
+          "path": "hid_audio_uac1_4ch_dualsense/bootloader/bootloader.bin",
+          "sha256": "be589b8e593d6505e4065c2c63c66fec2d64290e9c46b71dc1fb5a1d085f04e6"
+        },
+        {
+          "offset": "0x8000",
+          "path": "hid_audio_uac1_4ch_dualsense/partition_table/partition-table.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        {
+          "offset": "0x10000",
+          "path": "hid_audio_uac1_4ch_dualsense/esp32s3_dualsense_identity_experiment.bin",
+          "sha256": "8d8433cf3edcebe62880432d76727d1c92d0d7755e1b9010eed76e432fce27a6"
+        }
+      ]
+    },
+    {
+      "id": "hid_audio_uac1_4ch_edge",
+      "label": "Xin He Lian Sheng / PS5 Edge",
+      "app": "esp32s3_dualsense_identity_experiment.bin",
+      "assets": [
+        {
+          "offset": "0x0",
+          "path": "hid_audio_uac1_4ch_edge/bootloader/bootloader.bin",
+          "sha256": "e36cdaa97c943a5cac46be9eef64e55165608ef39cd8b5456c1f80ef4c13945f"
+        },
+        {
+          "offset": "0x8000",
+          "path": "hid_audio_uac1_4ch_edge/partition_table/partition-table.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        {
+          "offset": "0x10000",
+          "path": "hid_audio_uac1_4ch_edge/esp32s3_dualsense_identity_experiment.bin",
+          "sha256": "cae563033e723142b5d9c7ea215e678c930495609a4d1df417b4b6e9ec6e9db9"
+        }
+      ]
+    },
+    {
+      "id": "hid_only",
+      "label": "HID-only recovery",
+      "app": "esp32s3_dualsense_identity_experiment.bin",
+      "assets": [
+        {
+          "offset": "0x0",
+          "path": "hid_only/bootloader/bootloader.bin",
+          "sha256": "5480a9561abb13de2d94baf7ac93f85038d1b02686eee92b23290b2efde3f571"
+        },
+        {
+          "offset": "0x8000",
+          "path": "hid_only/partition_table/partition-table.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        {
+          "offset": "0x10000",
+          "path": "hid_only/esp32s3_dualsense_identity_experiment.bin",
+          "sha256": "723830f38ec513cd20298f9caa43bd372e82aa82ea6101ef7ce7fa5ba8089297"
+        }
+      ]
+    },
+    {
+      "id": "pro2_bridge_v5_5",
+      "label": "Pro2 / Nintendo bridge",
+      "app": "esp32s3_switch2_bridge.bin",
+      "assets": [
+        {
+          "offset": "0x0",
+          "path": "pro2_bridge_v5_5/bootloader/bootloader.bin",
+          "sha256": "a6fc48c3a946663a194f45282e0488b90a61201be398eee34e3d2c7c635209d6"
+        },
+        {
+          "offset": "0x8000",
+          "path": "pro2_bridge_v5_5/partition_table/partition-table.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        {
+          "offset": "0x10000",
+          "path": "pro2_bridge_v5_5/esp32s3_switch2_bridge.bin",
+          "sha256": "4e74d11c364ac525bc31953743bc18288648f26c5f55b5274d2e720414881ab1"
+        }
+      ]
+    },
+    {
+      "id": "xinput_bridge_v5_8",
+      "label": "Xbox / XInput bridge",
+      "app": "esp32s3_switch2_bridge.bin",
+      "assets": [
+        {
+          "offset": "0x0",
+          "path": "xinput_bridge_v5_8/bootloader/bootloader.bin",
+          "sha256": "c61cac35b00125e0d460a487d20d600c76517907e17f2a0e1067bcfe62a5b2cd"
+        },
+        {
+          "offset": "0x8000",
+          "path": "xinput_bridge_v5_8/partition_table/partition-table.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        {
+          "offset": "0x10000",
+          "path": "xinput_bridge_v5_8/esp32s3_switch2_bridge.bin",
+          "sha256": "4d8fe8edb19ebac119f9cb10180e45bf96e647595f4685e57d32881fd2b84c9d"
+        }
+      ]
+    },
+    {
+      "id": "dual_pro2_probe_v5_9",
+      "label": "Dual Pro2 BLE capacity probe",
+      "app": "esp32s3_switch2_bridge.bin",
+      "assets": [
+        {
+          "offset": "0x0",
+          "path": "dual_pro2_probe_v5_9/bootloader/bootloader.bin",
+          "sha256": "518bccd711a1a83519b8485de5b47fd15334a83aed7d0c221b20d1a125fbc31f"
+        },
+        {
+          "offset": "0x8000",
+          "path": "dual_pro2_probe_v5_9/partition_table/partition-table.bin",
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        },
+        {
+          "offset": "0x10000",
+          "path": "dual_pro2_probe_v5_9/esp32s3_switch2_bridge.bin",
+          "sha256": "f0417e39deea8b228b8ed72f9b9ebbcef8f7918433794cfc4a2aed272f5475ab"
+        }
+      ]
+    }
+  ],
+  "notes": "V5.9.18 combines the upstream V5.9.17 real BLE source cadence and first-run guide with serialized BLE reconnect control, complete serial JSON framing, status-stack safety, and a scan-cancel hotfix that prevents pending Pro2 connections from remaining in canceling_scan."
 }

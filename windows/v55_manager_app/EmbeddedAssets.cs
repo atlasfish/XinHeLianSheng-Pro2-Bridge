@@ -10,8 +10,8 @@ namespace Y700Switch2V55Manager;
 
 public static class EmbeddedAssets
 {
-    public const string BundledPackageVersion = "v5.9.17-aio";
-    public const string BundledFirmwareVersion = "5.9.17-manager";
+    public const string BundledPackageVersion = "v5.9.18-aio";
+    public const string BundledFirmwareVersion = "5.9.18-manager";
     private static readonly object ExtractLock = new();
     private static readonly JsonSerializerOptions ManifestJsonOptions = new()
     {

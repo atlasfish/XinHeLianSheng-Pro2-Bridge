@@ -11,7 +11,7 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $ManagerRoot = Join-Path $RepoRoot "windows\v55_manager_app"
 $ReleaseRoot = Join-Path $RepoRoot "release\v5.9"
 $PublishRoot = Join-Path $ReleaseRoot "publish"
-$PackageVersion = "5.9.17"
+$PackageVersion = "5.9.18"
 $PackageTag = "v$PackageVersion"
 # Keep the script ASCII-safe so Windows PowerShell 5.1 cannot corrupt the Chinese file name.
 $ChineseProductName = -join (@(0x65B0, 0x548C, 0x8054, 0x80DC, 0x7248, 0x672C) | ForEach-Object { [char]$_ })
@@ -20,7 +20,7 @@ $SingleExe = Join-Path $ReleaseRoot $SingleExeName
 $LegacySingleExe = Join-Path $ReleaseRoot "Y700Switch2V55Manager-aio-$PackageTag.exe"
 $HashFile = Join-Path $ReleaseRoot "SHA256SUMS-$PackageTag.txt"
 $ReadmeFile = Join-Path $ReleaseRoot "README-$PackageTag.md"
-$ReadmeSource = Join-Path $RepoRoot "tools\release_notes_v5_9_17.zh-CN.md"
+$ReadmeSource = Join-Path $RepoRoot "tools\release_notes_v5_9_18.zh-CN.md"
 $DotnetRoot = Join-Path $RepoRoot "work\dotnet"
 . (Join-Path $RepoRoot "tools\esp32s3\idf_environment.ps1")
 
@@ -323,7 +323,7 @@ function Refresh-EmbeddedAssets {
         flashSize = "16MB"
         defaultProfile = "pro2_bridge_v5_5"
         profiles = $profiles
-        notes = "V5.9.17 ESP control console bundle: all four production profiles publish only the latest input state at the real Pro2 BLE notification cadence; fixed 250 Hz repetition and historical replay are removed from the live path. A neutral state is sent immediately on source loss and then kept alive at 20 Hz. The first-run guide, PS5 IMU, Edge identity, XInput mapping, and strict ordinary/HD haptic arbitration remain unchanged."
+        notes = "V5.9.18 combines the upstream V5.9.17 real BLE source cadence and first-run guide with serialized BLE reconnect control, complete serial JSON framing, status-stack safety, and a scan-cancel hotfix that prevents pending Pro2 connections from remaining in canceling_scan."
     }
     $manifest | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 -Path (Join-Path $firmwareRoot "firmware_manifest.json")
 

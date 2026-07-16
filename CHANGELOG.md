@@ -1,5 +1,47 @@
 # Changelog
 
+## V5.9.18 Upstream Integration And BLE Stability
+
+- Rebased the V5.9 BLE reconnect and serial framing fixes onto upstream V5.9.17.
+- Preserved upstream real BLE source pacing, latest-state-only HID output,
+  neutral-state loss handling, and the complete first-run guide.
+- Kept the persistent reconnect worker and synchronous ESP-IDF 5.4 scan-cancel
+  handling; the older one-shot helper task is not duplicated.
+- Retained idempotent reconnect requests, complete-line JSON response matching,
+  control-protocol serialization, status-stack safety, and TinyUSB log cleanup.
+- Unified firmware, Manager, diagnostics, package metadata, and tests on V5.9.18.
+
+## V5.9.15 NimBLE Scan-Cancel Hotfix
+
+- Fixed Pro2 connections remaining permanently in `canceling_scan` after a
+  candidate was found or the user clicked Connect during an active scan.
+- ESP-IDF 5.4 NimBLE completes an explicit `ble_gap_disc_cancel()`
+  synchronously without emitting `DISC_COMPLETE`; the persistent BLE worker
+  now executes the pending connection immediately after cancellation.
+- Explicit disconnect during scanning now returns to `idle` without waiting
+  for a callback that will not occur.
+
+## V5.9.14 ESP BLE Reconnect Stability
+
+- Serialized scan cancellation, deferred connect, disconnect, and automatic
+  retry decisions into an explicit BLE lifecycle with `IDLE`, `SCANNING`,
+  `CANCELING_SCAN`, `CONNECTING`, `CONNECTED`, and `DISCONNECTING` states.
+- Removed cross-task deletion from automatic reconnect. The reconnect worker is
+  now persistent, and disabling autoconnect cancels only the scheduled retry.
+- Made repeated scan/connect/reconnect requests idempotent and exposed operation
+  generation, dedupe count, pending state, and last transition error in status.
+- Changed the Windows Manager to trigger reconnect once and then poll status;
+  it no longer sends a new reconnect command every four seconds.
+- Added newline-framed serial JSON parsing with command matching so partial,
+  malformed, interleaved, or unrelated replies cannot complete a request.
+- Prevented USB HID/Bulk control calls from echoing JSON onto the CH343P console.
+- Moved the large status JSON scratch buffers off the 6 KiB control-task stack,
+  serialized concurrent serial/USB status formatting, and disabled verbose
+  TinyUSB transfer tracing so JSON replies remain intact under HID traffic.
+- Added native lifecycle and Manager serial-framing regression coverage.
+- Verified the final Pro2 image on hardware with 100 deduped reconnect requests
+  and 1000 consecutive `status lite` replies without panic, reset, or timeout.
+
 ## V6.2.9 新和联胜 VIIPER Startup Diagnostics
 
 - Promoted the V6.2 Windows-only VIIPER route to `v6.2.9`.

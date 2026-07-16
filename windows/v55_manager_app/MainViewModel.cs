@@ -401,7 +401,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public string FirmwareSummary => "V5.9.17 ESP 控制台内置四个烧录模式；实时输入跟随 Pro2 BLE 通知，只发布最新状态，不再固定 250Hz 重复或补播摇杆轨迹。首次运行向导完整保留。";
+    public string FirmwareSummary => "V5.9.18 ESP 控制台内置四个烧录模式；实时输入跟随 Pro2 BLE 通知并只发布最新状态，同时修复 BLE 扫描取消、重复重连和串口回包竞争。首次运行向导完整保留。";
     public string SafetySummary => "Live 转发默认不自动开启。游戏监听会保持 HD-only 过滤，普通 PCM 只计入 blocked_pcm，不会被盲目推送。";
     public string LogText
     {
@@ -480,7 +480,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         DeviceUiMode.Pro2 => "USB 当前已枚举为 Pro2 / Nintendo，适合稳定输入和原始/普通震动测试。",
         DeviceUiMode.DualPro2Probe => "串口状态确认当前是 Dual Pro2 Probe。USB 仍复用 Pro2/Nintendo 身份，重点观察双 BLE 能力指标。",
         DeviceUiMode.Xbox => "USB 当前已枚举为 Xbox / XInput，适合 Steam、Apex 和普通双马达震动兼容性测试。",
-        DeviceUiMode.XboxElite => "检测到旧版 Elite 2 实验固件。V5.9.17 不再提供这个模式，请切换到新和联胜或 Xbox。",
+        DeviceUiMode.XboxElite => "检测到旧版 Elite 2 实验固件。V5.9.18 不再提供这个模式，请切换到新和联胜或 Xbox。",
         DeviceUiMode.Recovery => "当前看起来是最小化 HID 恢复固件，用于救援重刷和枚举恢复。",
         _ => "请先执行 USB 检查。在确认模式前，所有真实震动发送都会保持保守策略。"
     };
@@ -763,7 +763,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         logUiTimer.Tick += (_, _) => FlushLogTextToUi();
         logUiTimer.Start();
 
-        AppendLog("PRO2 手柄无线接收器控制板 V5.9.17 ESP 控制台已就绪。四模式固件采用真实 BLE 源节奏与最新状态输出；刷写、连接检测、BLE 绑定和首次运行向导保持不变。");
+        AppendLog("PRO2 手柄无线接收器控制板 V5.9.18 ESP 控制台已就绪。四模式固件采用真实 BLE 源节奏与最新状态输出，并包含 BLE 重连稳定性修复；刷写、连接检测、BLE 绑定和首次运行向导保持不变。");
         AppendLog("[STARTUP] desired_mode=" + desiredMode);
         if (!string.IsNullOrWhiteSpace(settings.LastBleTarget))
         {
@@ -1156,7 +1156,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             MessageBox.Show(
                 owner,
                 profile.Label + " 目前还是预留位，暂时没有接入完整后端。\n\n管理器已经保留好了模式位和切换语义，后续补固件时不需要再重做界面。",
-                "V5.9.17 模式预留",
+                "V5.9.18 模式预留",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
@@ -1715,9 +1715,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
             {
                 BleStatus = "BLE 已连接但输入通知停滞，正在重新建立连接...";
                 await SendSerialCoreAsync("ble disconnect", 4);
-                await Task.Delay(800);
+                await WaitForBleTransportIdleAsync(8);
             }
-            await SendSerialCoreAsync("ble reconnect", 8);
+            // Enabling autoconnect is the single reconnect trigger.  Sending an
+            // additional manual reconnect races the firmware's background scan.
             string refreshed = await WaitForBleInputReadyAsync(25);
             BleStatus = SummarizeBle(refreshed, "reconnect");
             NextAction = "已恢复已配对手柄。以后普通休眠或短暂断联会继续自动重连。";
@@ -2716,7 +2717,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             OutputModeId.Pro2 => "面向原始 HID 0x02 震动优先路线调好的 Nintendo-like / Pro2 桥接。",
             OutputModeId.Xbox => "真实 Xbox 360 / XInput 风格 USB 后端，普通震动会回传到 Pro2 BLE。",
             OutputModeId.DualPro2Probe => "第四实验固件。ESP32-S3 同时连接两只 Pro2，只测 BLE 双连接通知频率、去重率、断连和总吞吐。",
-            OutputModeId.XboxElite => "旧版 Elite 2 枚举实验固件，V5.9.17 已停止发行。",
+            OutputModeId.XboxElite => "旧版 Elite 2 枚举实验固件，V5.9.18 已停止发行。",
             OutputModeId.Recovery => "用于重刷与 USB 救援的最小恢复固件。",
             _ => "尚未选择目标模式。"
         };
@@ -3975,7 +3976,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Directory.CreateDirectory(LogRootDirectory);
             diagnosticLogPath = Path.Combine(
                 LogRootDirectory,
-                "xin_heliansheng_v5.9.17_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".log");
+                "xin_heliansheng_v5.9.18_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".log");
             diagnosticWriter = new StreamWriter(
                 diagnosticLogPath,
                 append: false,
@@ -3996,7 +3997,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             asset.Path.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) &&
             !asset.Path.Contains("bootloader", StringComparison.OrdinalIgnoreCase) &&
             !asset.Path.Contains("partition", StringComparison.OrdinalIgnoreCase));
-        AppendLog("[DIAG_SESSION_START] app=5.9.17 duration_seconds=" + seconds +
+        AppendLog("[DIAG_SESSION_START] app=5.9.18 duration_seconds=" + seconds +
                   " local_time=" + DateTime.Now.ToString("O") +
                   " utc_time=" + DateTime.UtcNow.ToString("O"));
         AppendLog("[DIAG_PACKAGE] package=" + package.Manifest.PackageVersion +
@@ -4367,9 +4368,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             await SendSerialCoreAsync("ble auto off", 4);
             await SendSerialCoreAsync("ble forget", 5);
             SetBleSavedTarget("");
-            await Task.Delay(600);
+            await WaitForBleTransportIdleAsync(8);
             await SendSerialCoreAsync("ble auto on", 4);
-            await SendSerialCoreAsync("ble reconnect", 8);
             string ready = await WaitForBleInputReadyAsync(35);
 
             BleStatus = SummarizeBle(ready, replacing ? "replace" : "first-pair");
@@ -4420,7 +4420,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private async Task<string> WaitForBleInputReadyAsync(int timeoutSeconds, CancellationToken token = default)
     {
         DateTime deadline = DateTime.UtcNow.AddSeconds(Math.Max(3, timeoutSeconds));
-        DateTime nextReconnectAt = DateTime.MinValue;
         string lastStatus = "";
         BleInputStatus lastInput = BleInputStatusParser.Parse("");
         while (DateTime.UtcNow < deadline)
@@ -4437,16 +4436,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 }
             }
 
-            if (DateTime.UtcNow >= nextReconnectAt &&
-                !lastInput.Connected &&
-                !string.Equals(lastInput.TransportState, "connecting", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(lastInput.TransportState, "scanning", StringComparison.OrdinalIgnoreCase))
-            {
-                AppendLog("[BLE_WAIT] 已请求重连，正在等待 Pro2 实时输入。");
-                await SendSerialCoreAsync("ble reconnect", 6);
-                nextReconnectAt = DateTime.UtcNow.AddSeconds(4);
-            }
-
             await Task.Delay(1000, token);
         }
 
@@ -4461,6 +4450,25 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         throw new InvalidOperationException(
             "Pro2 BLE 尚未完成连接。请确认手柄只连接到桥接板，并保持手柄唤醒。");
+    }
+
+    private async Task<string> WaitForBleTransportIdleAsync(int timeoutSeconds, CancellationToken token = default)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(Math.Max(2, timeoutSeconds));
+        string lastStatus = "";
+        while (DateTime.UtcNow < deadline)
+        {
+            token.ThrowIfCancellationRequested();
+            lastStatus = await SendSerialCoreAsync("status lite", 2, logOutput: false);
+            string transport = BleInputStatusParser.Parse(lastStatus).TransportState;
+            if (string.Equals(transport, "idle", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(transport, "disconnected", StringComparison.OrdinalIgnoreCase))
+            {
+                return lastStatus;
+            }
+            await Task.Delay(250, token);
+        }
+        throw new InvalidOperationException("BLE 断开操作未在限定时间内回到 idle 状态。");
     }
 
     private string SummarizeBle(string output, string source)
