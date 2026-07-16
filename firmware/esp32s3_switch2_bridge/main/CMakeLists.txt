@@ -7,6 +7,7 @@ idf_component_register(
         "usb/usb_switch2_vendor.c"
         "usb/usb_xinput_device.c"
         "ble/ble_central.c"
+        "ble/ble_lifecycle.c"
         "ble/ble_dual_probe.c"
         "ble/switch2_gatt.c"
         "bridge/switch2_state.c"

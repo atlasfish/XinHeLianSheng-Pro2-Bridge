@@ -16,6 +16,9 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
 #include "haptic_audio_to_raw02.h"
 #include "pro2_rumble_backend.h"
 #include "pro2_input_backend.h"
@@ -26,6 +29,14 @@
 #endif
 
 static const char *TAG = "v5.5_control";
+static SemaphoreHandle_t s_protocol_mutex;
+
+static void delayed_reboot_task(void *arg)
+{
+    (void)arg;
+    vTaskDelay(pdMS_TO_TICKS(100));
+    esp_restart();
+}
 
 static void trim(char *text)
 {
@@ -115,14 +126,12 @@ static esp_err_t json_ok(char *reply, int reply_len, const char *cmd, const char
     } else {
         snprintf(reply, reply_len, "{\"ok\":true,\"cmd\":\"%s\"}", cmd);
     }
-    printf("%s\n", reply);
     return ESP_OK;
 }
 
 static esp_err_t json_error(char *reply, int reply_len, const char *cmd, const char *error)
 {
     snprintf(reply, reply_len, "{\"ok\":false,\"cmd\":\"%s\",\"error\":\"%s\"}", cmd, error);
-    printf("%s\n", reply);
     return ESP_FAIL;
 }
 
@@ -215,6 +224,8 @@ static void append_runtime_diagnostics(char *out,
              "\"hid_rumble_active\":%s,\"hid_rumble_valid0\":%u,"
              "\"hid_rumble_valid1\":%u,\"hid_rumble_valid2\":%u,"
              "\"hid_rumble_right\":%u,\"hid_rumble_left\":%u,\"hid_rumble_preview\":\"%s\","
+             "\"ble_pending_action\":\"%s\",\"ble_operation_generation\":%lu,"
+             "\"ble_reconnect_deduped\":%lu,\"ble_last_transition_error\":\"%s\","
              "\"ble_scanning\":%s,\"ble_connecting\":%s,"
              "\"ble_reconnect_task\":%s,\"ble_auto_scan\":%s,"
              "\"ble_conn_interval_units\":%u,\"ble_conn_interval_us\":%lu,"
@@ -330,6 +341,10 @@ static void append_runtime_diagnostics(char *out,
              (unsigned)rumble.right_light,
              (unsigned)rumble.left_heavy,
              rumble_preview,
+             ble->pending_action,
+             (unsigned long)ble->operation_generation,
+             (unsigned long)ble->reconnect_deduped_count,
+             ble->last_transition_error,
              ble->scanning ? "true" : "false",
              ble->connecting ? "true" : "false",
              ble->reconnect_task_running ? "true" : "false",
@@ -433,7 +448,7 @@ static void format_status_extra(char *out, size_t out_len)
 
     snprintf(out,
              out_len,
-             "\"mode\":\"dualsense\",\"profile\":\"%s\",\"usb_audio\":\"uac1_4ch\",\"ble\":\"%s\",\"ble_auto\":\"%s\",\"ble_target\":\"%s\",\"ble_conn_interval_units\":%u,\"ble_conn_interval_us\":%lu,\"audio_streaming\":%s,\"audio_alt\":%u,\"audio_submitted\":%lu,\"audio_dropped\":%lu,\"audio_queue_depth\":%u,\"audio_queue_high\":%u,\"audio_packets\":%lu,\"audio_active\":%lu,\"audio_silence\":%lu,\"audio_parser\":\"%s\",\"audio_pair\":\"%s\",\"hd_candidate\":%s,\"front_rms_l\":%u,\"front_rms_r\":%u,\"rear_rms_l\":%u,\"rear_rms_r\":%u,\"front_peak_l\":%u,\"front_peak_r\":%u,\"rear_peak_l\":%u,\"rear_peak_r\":%u,\"front_env_l\":%u,\"front_env_r\":%u,\"rear_env_l\":%u,\"rear_env_r\":%u,\"transient_l\":%u,\"transient_r\":%u,\"haptic\":\"%s\",\"haptic_live\":%s,\"haptic_dry_run\":%s,\"haptic_mode\":\"%s\",\"haptic_source\":\"%s\",\"haptic_max\":%u,\"haptic_gain\":%.3f,\"haptic_transient_gain\":%.3f,\"haptic_interval_ms\":%u,\"haptic_activity_threshold\":%u,\"haptic_silence_timeout_ms\":%u,\"raw02_hd_candidate_packets\":%lu,\"raw02_dry_packets\":%lu,\"raw02_live_packets\":%lu,\"raw02_dropped_rate\":%lu,\"raw02_dropped_no_ble\":%lu,\"raw02_dropped_silence\":%lu,\"raw02_dropped_pcm\":%lu,\"raw02_ble_writes\":%lu,\"raw02_ble_errors\":%lu,\"raw02_last_mode\":\"%s\",\"raw02_left\":\"%s\",\"raw02_right\":\"%s\",\"raw02_error\":\"%s\",\"version\":\"v5.9.13-ps5-family\"",
+             "\"mode\":\"dualsense\",\"profile\":\"%s\",\"usb_audio\":\"uac1_4ch\",\"ble\":\"%s\",\"ble_auto\":\"%s\",\"ble_target\":\"%s\",\"ble_conn_interval_units\":%u,\"ble_conn_interval_us\":%lu,\"audio_streaming\":%s,\"audio_alt\":%u,\"audio_submitted\":%lu,\"audio_dropped\":%lu,\"audio_queue_depth\":%u,\"audio_queue_high\":%u,\"audio_packets\":%lu,\"audio_active\":%lu,\"audio_silence\":%lu,\"audio_parser\":\"%s\",\"audio_pair\":\"%s\",\"hd_candidate\":%s,\"front_rms_l\":%u,\"front_rms_r\":%u,\"rear_rms_l\":%u,\"rear_rms_r\":%u,\"front_peak_l\":%u,\"front_peak_r\":%u,\"rear_peak_l\":%u,\"rear_peak_r\":%u,\"front_env_l\":%u,\"front_env_r\":%u,\"rear_env_l\":%u,\"rear_env_r\":%u,\"transient_l\":%u,\"transient_r\":%u,\"haptic\":\"%s\",\"haptic_live\":%s,\"haptic_dry_run\":%s,\"haptic_mode\":\"%s\",\"haptic_source\":\"%s\",\"haptic_max\":%u,\"haptic_gain\":%.3f,\"haptic_transient_gain\":%.3f,\"haptic_interval_ms\":%u,\"haptic_activity_threshold\":%u,\"haptic_silence_timeout_ms\":%u,\"raw02_hd_candidate_packets\":%lu,\"raw02_dry_packets\":%lu,\"raw02_live_packets\":%lu,\"raw02_dropped_rate\":%lu,\"raw02_dropped_no_ble\":%lu,\"raw02_dropped_silence\":%lu,\"raw02_dropped_pcm\":%lu,\"raw02_ble_writes\":%lu,\"raw02_ble_errors\":%lu,\"raw02_last_mode\":\"%s\",\"raw02_left\":\"%s\",\"raw02_right\":\"%s\",\"raw02_error\":\"%s\",\"version\":\"v5.9.15-ps5-family\"",
              DS5_PROFILE_NAME,
              pro2_input_backend_state(),
              device_config_get_ble_autoconnect() ? "on" : "off",
@@ -512,7 +527,7 @@ static void format_status_lite_extra(char *out, size_t out_len)
 
     snprintf(out,
              out_len,
-             "\"mode\":\"dualsense\",\"profile\":\"%s\",\"ble\":\"%s\",\"audio_streaming\":%s,\"audio_alt\":%u,\"audio_submitted\":%lu,\"audio_dropped\":%lu,\"audio_queue_depth\":%u,\"audio_queue_high\":%u,\"audio_packets\":%lu,\"audio_active\":%lu,\"audio_silence\":%lu,\"audio_parser\":\"%s\",\"audio_pair\":\"%s\",\"hd_candidate\":%s,\"front_env_l\":%u,\"front_env_r\":%u,\"rear_env_l\":%u,\"rear_env_r\":%u,\"front_peak_l\":%u,\"front_peak_r\":%u,\"rear_peak_l\":%u,\"rear_peak_r\":%u,\"haptic\":\"%s\",\"haptic_live\":%s,\"haptic_dry_run\":%s,\"haptic_mode\":\"%s\",\"haptic_source\":\"%s\",\"raw02_hd_candidate_packets\":%lu,\"raw02_live_packets\":%lu,\"raw02_dropped_rate\":%lu,\"raw02_dropped_silence\":%lu,\"raw02_dropped_pcm\":%lu,\"raw02_ble_writes\":%lu,\"raw02_ble_errors\":%lu,\"raw02_last_mode\":\"%s\",\"raw02_left\":\"%s\",\"raw02_right\":\"%s\",\"raw02_error\":\"%s\",\"input_live\":%s,\"input_updates\":%lu,\"input_age_ms\":%lld,\"input_rate_millihz\":%lu,\"input_last_gap_us\":%lu,\"input_max_gap_us\":%lu,\"input_lx\":%u,\"input_ly\":%u,\"input_rx\":%u,\"input_ry\":%u,\"version\":\"v5.9.13-ps5-family\"",
+             "\"mode\":\"dualsense\",\"profile\":\"%s\",\"ble\":\"%s\",\"audio_streaming\":%s,\"audio_alt\":%u,\"audio_submitted\":%lu,\"audio_dropped\":%lu,\"audio_queue_depth\":%u,\"audio_queue_high\":%u,\"audio_packets\":%lu,\"audio_active\":%lu,\"audio_silence\":%lu,\"audio_parser\":\"%s\",\"audio_pair\":\"%s\",\"hd_candidate\":%s,\"front_env_l\":%u,\"front_env_r\":%u,\"rear_env_l\":%u,\"rear_env_r\":%u,\"front_peak_l\":%u,\"front_peak_r\":%u,\"rear_peak_l\":%u,\"rear_peak_r\":%u,\"haptic\":\"%s\",\"haptic_live\":%s,\"haptic_dry_run\":%s,\"haptic_mode\":\"%s\",\"haptic_source\":\"%s\",\"raw02_hd_candidate_packets\":%lu,\"raw02_live_packets\":%lu,\"raw02_dropped_rate\":%lu,\"raw02_dropped_silence\":%lu,\"raw02_dropped_pcm\":%lu,\"raw02_ble_writes\":%lu,\"raw02_ble_errors\":%lu,\"raw02_last_mode\":\"%s\",\"raw02_left\":\"%s\",\"raw02_right\":\"%s\",\"raw02_error\":\"%s\",\"input_live\":%s,\"input_updates\":%lu,\"input_age_ms\":%lld,\"input_rate_millihz\":%lu,\"input_last_gap_us\":%lu,\"input_max_gap_us\":%lu,\"input_lx\":%u,\"input_ly\":%u,\"input_rx\":%u,\"input_ry\":%u,\"version\":\"v5.9.15-ps5-family\"",
              DS5_PROFILE_NAME,
              pro2_input_backend_state(),
              audio.streaming ? "true" : "false",
@@ -635,7 +650,7 @@ static void format_status_diag_extra(char *out, size_t out_len)
              "\"rumble_hd_age_ms\":%lld,\"rumble_ordinary_age_ms\":%lld,"
              "\"rumble_stop_writes\":%lu,\"hid_non_rumble_updates\":%lu,"
              "\"rumble_stack_free\":%lu,\"input_stack_free\":%lu,"
-             "\"control_stack_free\":%lu,\"version\":\"v5.9.13-ps5-family\"",
+             "\"control_stack_free\":%lu,\"version\":\"v5.9.15-ps5-family\"",
              DS5_PROFILE_NAME,
              (long long)(now_us / 1000),
              reset_reason_string(esp_reset_reason()),
@@ -898,10 +913,14 @@ static esp_err_t handle_audio_command(const char *cmd, char *reply, int reply_le
 
 void v55_control_protocol_init(void)
 {
+    s_protocol_mutex = xSemaphoreCreateMutex();
+    if (!s_protocol_mutex) {
+        ESP_LOGE(TAG, "[V55_CONTROL] failed to create protocol mutex");
+    }
     ESP_LOGI(TAG, "[V55_CONTROL] serial control ready: status/status lite/status diag, BLE, ble multiprobe, haptic, audio parser, raw02, input recalibrate");
 }
 
-esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int reply_len)
+static esp_err_t v55_control_protocol_handle_line_locked(const char *line, char *reply, int reply_len)
 {
     char cmd[192];
     snprintf(cmd, sizeof(cmd), "%s", line ? line : "");
@@ -924,17 +943,19 @@ esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int re
         return json_ok(reply, reply_len, "status diag", extra);
     }
     if (strcmp(cmd, "version") == 0) {
-        return json_ok(reply, reply_len, "version", "\"version\":\"v5.9.13-ps5-family\",\"profile\":\"" DS5_PROFILE_NAME "\"");
+        return json_ok(reply, reply_len, "version", "\"version\":\"v5.9.15-ps5-family\",\"profile\":\"" DS5_PROFILE_NAME "\"");
     }
     if (strcmp(cmd, "mode pro2") == 0) {
-        return json_ok(reply, reply_len, "mode", "\"mode\":\"pro2\",\"reflash_required\":true,\"note\":\"Flash V5.9.13 Pro2 / Nintendo bridge firmware, then replug native USB\"");
+        return json_ok(reply, reply_len, "mode", "\"mode\":\"pro2\",\"reflash_required\":true,\"note\":\"Flash V5.9.15 Pro2 / Nintendo bridge firmware, then replug native USB\"");
     }
     if (strcmp(cmd, "mode dualsense") == 0) {
-        return json_ok(reply, reply_len, "mode", "\"mode\":\"dualsense\",\"reflash_required\":false,\"note\":\"Already running V5.9.13 Xin He Lian Sheng PS5 family identity\"");
+        return json_ok(reply, reply_len, "mode", "\"mode\":\"dualsense\",\"reflash_required\":false,\"note\":\"Already running V5.9.15 Xin He Lian Sheng PS5 family identity\"");
     }
     if (strcmp(cmd, "reboot") == 0) {
         json_ok(reply, reply_len, "reboot", "\"note\":\"restarting\"");
-        esp_restart();
+        if (xTaskCreate(delayed_reboot_task, "delayed_reboot", 2048, NULL, 3, NULL) != pdPASS) {
+            return json_error(reply, reply_len, "reboot", "failed to schedule restart");
+        }
         return ESP_OK;
     }
     if (strcmp(cmd, "loglevel debug") == 0) {
@@ -951,9 +972,19 @@ esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int re
     }
 
     if (strcmp(cmd, "ble scan") == 0) {
-        return ble_central_start_scan() == ESP_OK ?
-            json_ok(reply, reply_len, "ble scan", "\"ble\":\"scanning\"") :
-            json_error(reply, reply_len, "ble scan", "scan start failed");
+        ble_central_conn_metrics_t before;
+        ble_central_conn_metrics_t after;
+        ble_central_get_conn_metrics(&before);
+        esp_err_t err = ble_central_start_scan();
+        ble_central_get_conn_metrics(&after);
+        if (err != ESP_OK) {
+            return json_error(reply, reply_len, "ble scan", "scan start failed");
+        }
+        char extra[96];
+        snprintf(extra, sizeof(extra), "\"ble\":\"%s\",\"deduped\":%s",
+                 ble_central_state_string(),
+                 after.reconnect_deduped_count != before.reconnect_deduped_count ? "true" : "false");
+        return json_ok(reply, reply_len, "ble scan", extra);
     }
     if (strcmp(cmd, "ble list") == 0 || strcmp(cmd, "ble candidates") == 0) {
         static char extra[1800];
@@ -965,16 +996,34 @@ esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int re
         if (!copy_trimmed_arg(cmd + 11, target, sizeof(target))) {
             return json_error(reply, reply_len, "ble connect", "BLE target is too long");
         }
+        ble_central_conn_metrics_t before;
+        ble_central_conn_metrics_t after;
+        ble_central_get_conn_metrics(&before);
         esp_err_t err = ble_central_connect(target[0] ? target : NULL);
-        return err == ESP_OK ?
-            json_ok(reply, reply_len, "ble connect", "\"ble\":\"connecting\"") :
-            json_error(reply, reply_len, "ble connect", "connect start failed");
+        ble_central_get_conn_metrics(&after);
+        if (err != ESP_OK) {
+            return json_error(reply, reply_len, "ble connect", "connect start failed");
+        }
+        char extra[96];
+        snprintf(extra, sizeof(extra), "\"ble\":\"%s\",\"deduped\":%s",
+                 ble_central_state_string(),
+                 after.reconnect_deduped_count != before.reconnect_deduped_count ? "true" : "false");
+        return json_ok(reply, reply_len, "ble connect", extra);
     }
     if (strcmp(cmd, "ble reconnect") == 0 || strcmp(cmd, "ble auto connect") == 0) {
+        ble_central_conn_metrics_t before;
+        ble_central_conn_metrics_t after;
+        ble_central_get_conn_metrics(&before);
         esp_err_t err = ble_central_reconnect_saved_or_scan();
-        return err == ESP_OK ?
-            json_ok(reply, reply_len, "ble reconnect", "\"ble\":\"connecting\"") :
-            json_error(reply, reply_len, "ble reconnect", "reconnect start failed");
+        ble_central_get_conn_metrics(&after);
+        if (err != ESP_OK) {
+            return json_error(reply, reply_len, "ble reconnect", "reconnect start failed");
+        }
+        char extra[96];
+        snprintf(extra, sizeof(extra), "\"ble\":\"%s\",\"deduped\":%s",
+                 ble_central_state_string(),
+                 after.reconnect_deduped_count != before.reconnect_deduped_count ? "true" : "false");
+        return json_ok(reply, reply_len, "ble reconnect", extra);
     }
     if (strcmp(cmd, "ble multiprobe") == 0 ||
         strcmp(cmd, "ble multi probe") == 0 ||
@@ -1001,6 +1050,9 @@ esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int re
     }
     if (strcmp(cmd, "ble auto off") == 0 || strcmp(cmd, "ble autoconnect off") == 0) {
         esp_err_t err = device_config_save_ble_autoconnect(false);
+        if (err == ESP_OK) {
+            ble_central_cancel_auto_reconnect();
+        }
         return err == ESP_OK ?
             json_ok(reply, reply_len, "ble auto", "\"ble_auto\":\"off\"") :
             json_error(reply, reply_len, "ble auto", "failed to save BLE autoconnect");
@@ -1014,7 +1066,9 @@ esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int re
     }
     if (strcmp(cmd, "ble disconnect") == 0) {
         ble_central_disconnect();
-        return json_ok(reply, reply_len, "ble disconnect", "\"ble\":\"idle\"");
+        char extra[64];
+        snprintf(extra, sizeof(extra), "\"ble\":\"%s\"", ble_central_state_string());
+        return json_ok(reply, reply_len, "ble disconnect", extra);
     }
     if (strcmp(cmd, "input recalibrate") == 0 ||
         strcmp(cmd, "stick recalibrate") == 0 ||
@@ -1060,7 +1114,22 @@ esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int re
         return json_ok(reply, reply_len, "param set", "\"saved\":false");
     }
 
-    return json_error(reply, reply_len, "unknown", "unknown V5.9.13 command");
+    return json_error(reply, reply_len, "unknown", "unknown V5.9.15 command");
+}
+
+esp_err_t v55_control_protocol_handle_line(const char *line, char *reply, int reply_len)
+{
+    if (!reply || reply_len <= 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (s_protocol_mutex && xSemaphoreTake(s_protocol_mutex, portMAX_DELAY) != pdTRUE) {
+        return json_error(reply, reply_len, "control", "protocol lock failed");
+    }
+    esp_err_t result = v55_control_protocol_handle_line_locked(line, reply, reply_len);
+    if (s_protocol_mutex) {
+        xSemaphoreGive(s_protocol_mutex);
+    }
+    return result;
 }
 
 

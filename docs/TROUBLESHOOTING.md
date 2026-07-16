@@ -85,3 +85,16 @@ enumerate as Pro2.
 Keep `ble_auto` enabled. V5.9 firmware schedules background reconnect attempts
 after BLE disconnect or failed connection. The Manager and CH343P control port
 are not required for every reconnect once the controller address has been saved.
+
+## V5.9.15 BLE 重连诊断
+
+执行 `status lite` 后可检查以下字段：
+
+- `ble_pending_action`：当前应为 `idle`、`scanning`、`canceling_scan`、`connecting`、`connected` 或 `disconnecting`。
+- `ble_operation_generation`：只有真正启动新的扫描或连接时才递增。
+- `ble_reconnect_deduped`：连续点击重连时允许递增，表示重复请求已安全合并。
+- `ble_last_transition_error`：正常应为 `none`；非 `none` 时请连同完整日志一起保存。
+
+`ble disconnect` 返回 `disconnecting` 或 `canceling_scan` 只表示请求已接受，继续用 `status lite` 等待 `idle`。不要在等待期间反复发送 `ble reconnect`。
+
+V5.9.15 修复了扫描取消后永久停留在 `canceling_scan` 的问题，并继续关闭 TinyUSB 的逐包调试输出。如果日志中仍出现大量 `Queue EP 81` / `USBD Xfer Complete`，或连接一直显示 `canceling_scan`，说明板上仍是旧构建，请重新烧录 V5.9.15 AIO 包。

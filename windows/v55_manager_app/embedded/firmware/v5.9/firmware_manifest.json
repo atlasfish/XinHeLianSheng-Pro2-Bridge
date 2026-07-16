@@ -1,6 +1,6 @@
 {
-  "packageVersion": "v5.9.13-aio",
-  "firmwareVersion": "5.9.13-manager",
+  "packageVersion": "v5.9.15-aio",
+  "firmwareVersion": "5.9.15-manager",
   "target": "esp32s3",
   "flashMode": "dio",
   "flashFreq": "80m",
@@ -15,7 +15,7 @@
         {
           "offset": "0x0",
           "path": "hid_audio_uac1_4ch_dualsense/bootloader/bootloader.bin",
-          "sha256": "248de8b289b846399b280a3057197f32133bd303761fa2110a8f2d7c6e048ea8"
+          "sha256": "be589b8e593d6505e4065c2c63c66fec2d64290e9c46b71dc1fb5a1d085f04e6"
         },
         {
           "offset": "0x8000",
@@ -25,7 +25,7 @@
         {
           "offset": "0x10000",
           "path": "hid_audio_uac1_4ch_dualsense/esp32s3_dualsense_identity_experiment.bin",
-          "sha256": "0f78c9db3e6276a3c92e44ad60f1050e3f5303baed506519691cfa3aa6a30698"
+          "sha256": "483750e569dfeb685850d3cc496943c1ef50191b97107a5cbed6bb321c145878"
         }
       ]
     },
@@ -37,7 +37,7 @@
         {
           "offset": "0x0",
           "path": "hid_audio_uac1_4ch_edge/bootloader/bootloader.bin",
-          "sha256": "41f40fe88d2597ab7dfcb3c8aaf4fd43efde8bd6bb0f2515dea90049dfc8bde6"
+          "sha256": "e36cdaa97c943a5cac46be9eef64e55165608ef39cd8b5456c1f80ef4c13945f"
         },
         {
           "offset": "0x8000",
@@ -47,7 +47,7 @@
         {
           "offset": "0x10000",
           "path": "hid_audio_uac1_4ch_edge/esp32s3_dualsense_identity_experiment.bin",
-          "sha256": "9b0df7849e5dafdd3c63fddd0cae5a3b956c39ac47e693f96755347c30558510"
+          "sha256": "22345f573b8618e2cb99e0a4fbcacdbcace169df0d1f9dd843c9aaaee0bfadc3"
         }
       ]
     },
@@ -59,7 +59,7 @@
         {
           "offset": "0x0",
           "path": "hid_only/bootloader/bootloader.bin",
-          "sha256": "8671f4242b692d915e62248fd27136ec99a0fc18e6316677840019516c83a269"
+          "sha256": "5480a9561abb13de2d94baf7ac93f85038d1b02686eee92b23290b2efde3f571"
         },
         {
           "offset": "0x8000",
@@ -69,7 +69,7 @@
         {
           "offset": "0x10000",
           "path": "hid_only/esp32s3_dualsense_identity_experiment.bin",
-          "sha256": "f711bce88bfcd7619f66d281be398f31c5d5d16d431f857691599f5c310ffeb5"
+          "sha256": "07f7bf1c27357222f370e31c84a81a7cea5391f9d1b6fc48ba4de94c45867c22"
         }
       ]
     },
@@ -81,7 +81,7 @@
         {
           "offset": "0x0",
           "path": "pro2_bridge_v5_5/bootloader/bootloader.bin",
-          "sha256": "3d74c06c5bfdf4fdf823c5ba323cf9729532c46c4f3bc258c8050caf8201a9d0"
+          "sha256": "a6fc48c3a946663a194f45282e0488b90a61201be398eee34e3d2c7c635209d6"
         },
         {
           "offset": "0x8000",
@@ -91,7 +91,7 @@
         {
           "offset": "0x10000",
           "path": "pro2_bridge_v5_5/esp32s3_switch2_bridge.bin",
-          "sha256": "8b0c66d13bbc86e508adadb7513f4af7dbb697e044cfa98ba21e6205c762dbfc"
+          "sha256": "34819d61abd6113dc4508fc36d615910d9021f9495ee3211df6905eb8d2d3a2c"
         }
       ]
     },
@@ -103,7 +103,7 @@
         {
           "offset": "0x0",
           "path": "xinput_bridge_v5_8/bootloader/bootloader.bin",
-          "sha256": "1a63a35ca8632cfc4dc7d4ac9f0121f5e7add29d53369dc1accc246862518737"
+          "sha256": "c61cac35b00125e0d460a487d20d600c76517907e17f2a0e1067bcfe62a5b2cd"
         },
         {
           "offset": "0x8000",
@@ -113,7 +113,7 @@
         {
           "offset": "0x10000",
           "path": "xinput_bridge_v5_8/esp32s3_switch2_bridge.bin",
-          "sha256": "45d989aed1c1758226b6f95e813d1bc41d2d5f3364b437c95e6d726f599f25e8"
+          "sha256": "e582468346e41fc063581f5b802065b19f0ae85fd27be0241e9024a7bfa9c85f"
         }
       ]
     },
@@ -125,7 +125,7 @@
         {
           "offset": "0x0",
           "path": "dual_pro2_probe_v5_9/bootloader/bootloader.bin",
-          "sha256": "67080e2a06356381b31e16b92b2ed7756d277ee3231f5c02c5ec27a7618a2fd2"
+          "sha256": "518bccd711a1a83519b8485de5b47fd15334a83aed7d0c221b20d1a125fbc31f"
         },
         {
           "offset": "0x8000",
@@ -135,10 +135,10 @@
         {
           "offset": "0x10000",
           "path": "dual_pro2_probe_v5_9/esp32s3_switch2_bridge.bin",
-          "sha256": "e67f991f6bc00583ec4b36dd47ed97634f429608d96e98423b37f103a59b818d"
+          "sha256": "dc75220153cf5f7ddafd14b0a718586318a864ec9a64b97b7b3e50fc1551684f"
         }
       ]
     }
   ],
-  "notes": "V5.9.13 ESP control console bundle: four click-to-flash profiles for PS5 standard (054C:0CE6), Pro2/Nintendo (057E:2069), Xbox/XInput (045E:028E), and PS5 Edge (054C:0DF2); HD haptics, ordinary-rumble arbitration, guided first pairing/reconnect/controller replacement, Xbox GL/GR mapping, embedded esptool, CH343 driver repair, serial watchdogs, UI log throttling, BLE stable-first connect policy, turbo 7.5ms connection-parameter auto fallback, BLE MultiProbe telemetry, and a Dual Pro2 BLE capacity probe profile. No launch-at-login or startup auto reconnect UI is exposed in the ESP manager."
+  "notes": "V5.9.15 ESP control console bundle: fixes explicit NimBLE scan cancellation so pending Pro2 connections proceed instead of remaining in canceling_scan; includes PS5 standard, Pro2/Nintendo, Xbox/XInput, PS5 Edge, recovery, and Dual Pro2 probe profiles."
 }
